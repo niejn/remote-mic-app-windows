@@ -1,0 +1,229 @@
+{
+  "capture": "pairing-round1.pcapng",
+  "method": "independent raw ATT PDU parsing; generated service_uuid16 and characteristic_uuid16 context annotations not used",
+  "att_packet_count": 214,
+  "opcode_counts": {
+    "0x01": 23,
+    "0x02": 3,
+    "0x03": 3,
+    "0x04": 10,
+    "0x05": 10,
+    "0x06": 2,
+    "0x08": 47,
+    "0x09": 27,
+    "0x0a": 38,
+    "0x0b": 38,
+    "0x10": 7,
+    "0x11": 6
+  },
+  "connections": {
+    "0x0200": {
+      "att_packets": 208,
+      "opcode_counts": {
+        "0x01": 22,
+        "0x02": 1,
+        "0x03": 1,
+        "0x04": 10,
+        "0x05": 10,
+        "0x06": 1,
+        "0x08": 47,
+        "0x09": 27,
+        "0x0a": 38,
+        "0x0b": 38,
+        "0x10": 7,
+        "0x11": 6
+      }
+    },
+    "0x0201": {
+      "att_packets": 6,
+      "opcode_counts": {
+        "0x01": 1,
+        "0x02": 2,
+        "0x03": 2,
+        "0x06": 1
+      }
+    }
+  },
+  "services": [
+    {
+      "frame": 12186,
+      "start_handle": "0x0001",
+      "end_handle": "0x0007",
+      "uuid": "0x1800",
+      "raw_entry": "010007000018"
+    },
+    {
+      "frame": 12186,
+      "start_handle": "0x0008",
+      "end_handle": "0x001a",
+      "uuid": "0x180a",
+      "raw_entry": "08001a000a18"
+    },
+    {
+      "frame": 12186,
+      "start_handle": "0x001b",
+      "end_handle": "0x001e",
+      "uuid": "0x180f",
+      "raw_entry": "1b001e000f18"
+    },
+    {
+      "frame": 12189,
+      "start_handle": "0x001f",
+      "end_handle": "0x002b",
+      "uuid": "0x1812",
+      "raw_entry": "1f002b001218"
+    },
+    {
+      "frame": 12193,
+      "start_handle": "0x002c",
+      "end_handle": "0x0037",
+      "uuid": "d343bfc0-5a21-4f05-bc7d-af01f617b664",
+      "raw_entry": "2c00370064b617f601af7dbc054f215ac0bf43d3"
+    },
+    {
+      "frame": 12199,
+      "start_handle": "0x0038",
+      "end_handle": "0x0040",
+      "uuid": "ab5e0001-5a21-4f05-bc7d-af01f617b664",
+      "raw_entry": "3800400064b617f601af7dbc054f215a01005eab"
+    },
+    {
+      "frame": 12206,
+      "start_handle": "0x0041",
+      "end_handle": "0x0049",
+      "uuid": "54534542-5157-4854-2053-492049415447",
+      "raw_entry": "4100490047544149204953205448575142455354"
+    },
+    {
+      "frame": 12215,
+      "start_handle": "0x004a",
+      "end_handle": "0x004c",
+      "uuid": "0x01bf",
+      "raw_entry": "4a004c00bf01"
+    },
+    {
+      "frame": 12215,
+      "start_handle": "0x004d",
+      "end_handle": "0x0055",
+      "uuid": "0xfe59",
+      "raw_entry": "4d00550059fe"
+    },
+    {
+      "frame": 12215,
+      "start_handle": "0x0056",
+      "end_handle": "0x005c",
+      "uuid": "0xff01",
+      "raw_entry": "56005c0001ff"
+    }
+  ],
+  "selected_characteristics": [
+    {
+      "frame": 12381,
+      "declaration_handle": "0x0035",
+      "properties": "0x10",
+      "value_handle": "0x0036",
+      "uuid": "d343bfc5-5a21-4f05-bc7d-af01f617b664",
+      "raw_entry": "350010360064b617f601af7dbc054f215ac5bf43d3"
+    },
+    {
+      "frame": 12405,
+      "declaration_handle": "0x0028",
+      "properties": "0x12",
+      "value_handle": "0x0029",
+      "uuid": "0x2a4d",
+      "raw_entry": "28001229004d2a"
+    }
+  ],
+  "hid_descriptors": {
+    "discovery_frame": 12414,
+    "raw_att_pdu": "05012a0008292b000229",
+    "report_reference_handle": "0x002a",
+    "report_reference_uuid": "0x2908",
+    "cccd_handle": "0x002b",
+    "cccd_uuid": "0x2902"
+  },
+  "report_reference": {
+    "request_frame": 12418,
+    "response_frame": 12420,
+    "raw_att_request": "0a2a00",
+    "raw_att_response": "0b0101",
+    "value_hex": "0101",
+    "report_id": 1,
+    "report_type": "Input"
+  },
+  "cccd_read": {
+    "request_frame": 12415,
+    "response_frame": 12417,
+    "raw_att_request": "0a2b00",
+    "raw_att_response": "0b0100",
+    "value_hex": "0100",
+    "meaning": "Notify bit enabled at time of read; origin and enabling time not observed",
+    "scope": "No write observed does not mean unsubscribed: persisted CCCD or unobserved writes remain possible; their origin was not established."
+  },
+  "report_map": {
+    "handle": "0x0025",
+    "uuid": "0x2a4b",
+    "request_frame": 12424,
+    "response_frame": 12426,
+    "raw_att_request": "0a2500",
+    "byte_length": 57,
+    "value_hex": "050c0901a10185010a9e0109cd0942094309440945094109e20a21020a23020a240209e909ea097709780979098915012511950275088100c0",
+    "report_id": 1,
+    "report_size_bits": 8,
+    "report_count": 2,
+    "input_payload_bits": 16,
+    "input_payload_bytes": 2,
+    "host_buffer_bytes_including_report_id": 3,
+    "interpretation": "ReportCount=2, ReportSize=8, Input Data Array Absolute; two array slots, not 17 separately packed usages"
+  },
+  "report_value_read": {
+    "handle": "0x0029",
+    "request_frame": 12409,
+    "response_frame": 12411,
+    "raw_att_request": "0a2900",
+    "raw_att_response": "0b0000000000000000",
+    "value_hex": "0000000000000000",
+    "value_bytes": 8,
+    "scope": "Read Response only, not a notification; discrepancy with 2-byte report-map payload remains unexplained"
+  },
+  "winrt_crosscheck": {
+    "characteristic_uuid": "d343bfc5-5a21-4f05-bc7d-af01f617b664",
+    "cached_attribute_handle": "0x0035",
+    "air_declaration_handle": "0x0035",
+    "air_value_handle": "0x0036",
+    "scope": "On this sampled characteristic, the observed WinRT AttributeHandle matches the air declaration. Does not claim a universal API semantic or observation of the denied HID characteristic."
+  },
+  "absent_opcodes": {
+    "0x12_write_request": 0,
+    "0x52_write_command": 0,
+    "0x1b_notification": 0
+  },
+  "limitations": [
+    "No CCCD writes or notifications observed; their absence has no established cause.",
+    "Read CCCD was already 0100; absence of writes does not imply Notify disabled.",
+    "Bluetooth Full Packet Logging state was not verified for this capture.",
+    "Historical 8-byte key notifications were not observed here and must not be asserted to be the same ID1 input report without further evidence.",
+    "No key press timing or application-running phase is established from this capture alone.",
+    "No source addresses, device IDs, serials, SMP contents, or arbitrary read values are included."
+  ],
+  "firmware_revision": {
+    "characteristic_uuid": "0x2a26",
+    "value_handle": "0x0012",
+    "request_frame": 12481,
+    "response_frame": 12483,
+    "ascii_value": "26.2"
+  },
+  "second_capture": {
+    "file": "keys-full-logging.pcapng",
+    "duration_seconds": 180,
+    "full_packet_logging": "user reported clicking the button; effective state not independently verified",
+    "packet_count": 12,
+    "hci_cmd": 6,
+    "hci_evt": 6,
+    "acl_packets": 0,
+    "att_packets": 0,
+    "user_reported_key_presses": 9,
+    "capture_adequacy": "failed: no ACL positive control; cannot attribute absence to device",
+    "sayall_running": false
+  }
+}

@@ -326,6 +326,11 @@ snippets, with one-step undo while the modified draft remains untouched.
 
 ## Vendor key transport — HCI capture verdict (2026-11-10)
 
+> Superseded in part by the 2026-11-12 handle-ownership investigation below.
+> The identification of `0x0029` as a Google vendor-service characteristic and
+> the resulting property-cache mismatch verdict were incorrect. Preserve the
+> observations below as historical records, not as the current root cause.
+
 Microsoft Bluetooth Virtual Sniffer (BTP 1.14.0, `btvs.exe -Mode Wireshark`)
 captured the live HCI stream while the preview was connected. Two labeled
 button sessions plus one voice press were recorded; the pcap evidence is
@@ -434,3 +439,119 @@ subscribes by UUID on every connect. Next decisive step for the product:
 verify on a second Windows machine (the preview EXE is self-contained);
 if it reproduces there too, the only remaining in-app avenue is a
 Google-specific report-layer helper performing raw ATT access.
+
+## 按键句柄归属取证（2026-11-12）
+
+本节修正上文历史归因：**空中 `0x0029` 属于标准 HID 服务，与 Windows
+缓存中的服务范围一致**。此前把它称为 Google 私有键服务、据此认定缓存错位，
+证据不足且被本轮发现包否证。这里只验证协议与元数据，未完成普通按键功能验收。
+
+环境：Windows 11 build 26300，遥控器固件 `26.2`（Firmware Revision `0x2A26`），
+BTP 1.14.0、btvs 文件版本 10.0.25146.1001、tshark 4.6.9。
+取证文档来源为 `docs/chromecast-key-handle-capture` 的 `4bff2f3`；结果分支以
+`chromecast-windows-integration` 的 `b2a11e8` 为基线，未改产品代码。
+本次采集时 SayAll 已通过正常退出信号退出，进程数读回为零。
+Chromecast 预览版未启动，因此“运行预览版后的语音/按键阶段”为 `deferred`；
+不能将此前普通 main 安装版的本地测试扩大为 Chromecast 预览验收。
+
+### 实际执行与证据边界
+
+1. **步骤 1：`deferred`（历史文件）；`passed`（新文件解析）。**
+   在本机仓库、已检查的代码及用户文件目录中未找到
+   `cast-vendor-key-evidence-2026-11-10.pcap`。用户在 BTVS 已接通 Wireshark 后
+   重新配对，报告完成确定/主页/返回各三次按键；第一轮另存为本机
+   `artifacts/chromecast-handle-evidence-20261112/pairing-round1.pcapng`。
+   原始包含设备身份及配对数据，不提交。脱敏的帧号、原始 ATT 发现项和 Map
+   见 [机器可读证据](evidence/chromecast-handles-20261112.json)。
+2. **步骤 2：`passed`。** 只读 WinRT `Cached` 探针在重新配对前、后各执行一次。
+   两次均发现 10 个服务；HID `0x001F–0x002B` 的特征枚举为 `AccessDenied`；
+   Google 服务 `0x002C–0x0037` 五个特征全部列出，AttributeHandle 分别为
+   `0x002D/002F/0031/0033/0035`，仅 BFC5 为 Notify。
+   不读取任意特征值、不注册通知、不写 CCCD，服务与设备均释放。
+3. **步骤 3：`passed`（发现、Reference、Map）；按键通知仍未验证。**
+   第一轮共 12,625 包，214 个 ATT 包；主发现链 208 包，另一个临时连接 6 包。
+   主服务发现请求/响应 7/6，特征 Read By Type 请求/响应 47/27，
+   描述符 Find Information 请求/响应 10/10。Write Request `0x12`、
+   Write Command `0x52`、Notification `0x1B` 均为零。
+   第一轮 Full Packet Logging 的实际启用状态未确认，不能由零通知归因。
+   第二轮在用户手动点击 Full Packet Logging 后通过新端口直接采集 180 秒，
+   文件为本机 `keys-full-logging.pcapng`，tshark 实际记录 12 包（6 HCI_CMD、
+   6 HCI_EVT），零 ACL/ATT。用户报告完成九次按键；由于缺少 ACL 阳性对照，
+   本轮有效按键采集为 `failed`，不能将其零通知解释为设备不发数据。
+   中途 Wireshark 重连出现 socket refused，重复 BTVS 实例出现 bind failed；
+   原始第一轮文件保持不变，最终使用新空闲端口接通命令行采集，没有再次配对。
+4. **步骤 4：`passed`。** 重新配对前后只读枚举全部 26 个 present HID 接口，
+   打开和属性查询失败均为零。目标仅一个 TLC：UsagePage=`0x000C`、Usage=`0x0001`，
+   `InputReportByteLength=3`，17 个 ButtonCaps 全部 Report ID 1，ValueCaps 为零。
+   未发现厂商自定义页集合。旧 API 未暴露每项 ButtonCap 的位宽，没有将 17 项
+   usage 相加冒充报告长度。未执行输入读取、写报告或 Raw Input 动作验收。
+5. **步骤 5：`deferred`。** 公开 PnP 诊断元数据定位到 `mshidumdf` /
+   `WUDFRd` / `hidbthle.inf`，HostPid 对应 WUDFHost；该宿主同时承载
+   Chromecast、RC003 和另一个 HID。现有探针只接受独占 RC003 宿主，不能直接
+   套用或把任意 IOCTL 输出归因到 Chromecast，因此未注入。须先建立按设备
+   请求/句柄来源的过滤，再观察异步完成。零事件不能证明“到宿主之前丢弃”。
+
+本机执行的主要命令（探针仅保留在被忽略的本机 artifacts 目录）：
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File artifacts/chromecast-handle-evidence-20261112/probe-gatt-cached.ps1
+python artifacts/chromecast-handle-evidence-20261112/probe-hid-caps.py
+tshark -G fields
+tshark -r <pcap> -T fields -e _ws.col.Protocol
+tshark -r <pcap> -Y btatt -T fields -e btatt.opcode
+tshark -r <pcap> -Y "btatt.opcode==0x11 || btatt.opcode==0x09 || btatt.opcode==0x05" -T jsonraw -j btatt
+```
+
+本机已核对 `btatt.opcode/handle/value/uuid16` 均存在。但 tshark 的自动
+`service_uuid16` / `characteristic_uuid16` 上下文注释在部分发现响应中滞后一项，
+因此归属根据 **原始 ATT PDU** 独立解析，不根据这些注释字段推断。
+
+### 七条事实
+
+1. 主服务完整空中表：
+
+   | UUID | 起始 | 结束 |
+   |---|---|---|
+   | 1800 | 0001 | 0007 |
+   | 180A | 0008 | 001A |
+   | 180F | 001B | 001E |
+   | 1812 | 001F | 002B |
+   | D343BFC0-5A21-4F05-BC7D-AF01F617B664 | 002C | 0037 |
+   | AB5E0001-5A21-4F05-BC7D-AF01F617B664 | 0038 | 0040 |
+   | 54534542-5157-4854-2053-492049415447 | 0041 | 0049 |
+   | 01BF | 004A | 004C |
+   | FE59 | 004D | 0055 |
+   | FF01 | 0056 | 005C |
+
+2. 帧 12189 主服务 PDU=`11 06 1f 00 2b 00 12 18`；帧 12405 的
+   特征项=`28 00 12 29 00 4d 2a`：声明 `0x0028`，值 `0x0029`，
+   UUID `0x2A4D`，属性 `0x12`（Read|Notify），所属 HID `0x1812`。
+3. 帧 12414：`0x002A` 是 `0x2908` Report Reference，`0x002B` 才是
+   `0x2902` CCCD。帧 12417 读取 CCCD 得到 `01 00`，即读取时 Notify 位已启用。
+   本轮无写包，启用者与启用时刻**未取得**；无写不等于无人订阅。
+4. 帧 12420 读取 `0x002A` 得到 `01 01`，为 Report ID 1/Input。
+5. 帧 12426 从 `0x0025` 一次读出完整 57 字节 Report Map，无 Read Blob：
+
+   ```text
+   05 0c 09 01 a1 01 85 01 0a 9e 01 09 cd 09 42 09 43
+   09 44 09 45 09 41 09 e2 0a 21 02 0a 23 02 0a 24 02
+   09 e9 09 ea 09 77 09 78 09 79 09 89 15 01 25 11 95
+   02 75 08 81 00 c0
+   ```
+
+   `ReportSize=8`、`ReportCount=2`、Input Array，即两个 8 位数组槽，载荷 16 位；
+   Windows 加一个 Report ID 字节后为 3，与 HID caps 一致。帧 12411 的静态
+   Read Response 另返回 8 个零，这不是按键通知，长度差异仍未解释；不能把历史
+   8 字节通知直接当作 Map 声明的同一输入报告。
+6. 第一轮全部 `0x0029` 通知数为零；用户报告的按键阶段没有逐键时间标签，
+   不伪造各键计数。SayAll 运行阶段未执行。
+   第二轮同样为零，但只有 12 个 HCI 命令/事件，不具备通知阴性结论的采集充分性。
+7. 本轮没有通知，逐条通知长度与首字节**未取得**。
+
+### 判定与后续边界
+
+命中手册的“HID 区间 + ID 1/Input”一行，撤回 ADR 0004 的私有服务归属及
+缓存错位解释。它**尚不能证明报告已经交给 HID 驱动或问题一定出在未上交**。
+未注册 TLC 的解释没有得到支持：当前只有应用已覆盖的 Consumer Control 集合。
+Helper 是否可行仍为 `deferred`，须有准确设备过滤与实际报告的阳性证据。
+产品代码未修改，RC001/RC003、Chromecast 普通按键与语音功能均未据此宣称通过。
